@@ -1,101 +1,25 @@
-/**
- * Copyright (c) 2023, King Abdullah University of Science and Technology
- * All rights reserved.
- *
- * Template project is an R  Template package provided by the STSDS group at KAUST
- *
- **/
+// Copyright (c) 2023, King Abdullah University of Science and Technology
+// All rights reserved. Distributed under GPL (>= 2).
 
 #ifndef TEMPLATE_DATATYPE_HPP
 #define TEMPLATE_DATATYPE_HPP
 
-
+#include <cstddef>
+#include <ostream>
 #include <vector>
-#include <string>
-#include <Rcpp.h>
 
-
-/** DataType Class creates an array of float that you can access throw
- * R as C++ object -> Example for Rcpp module exposure
- **/
+// The core has no R dependency; std::vector provides safe copy/move ownership.
 class DataType {
-
 public:
-
-    /**
-     * @brief
-     * DataType Constructor
-     *
-     * @param[in] aSize
-     * Size of Vector
-     * @param[in] aVal
-     * value to initialize array with
-     *
-     */
-    DataType(size_t aSize, float aVal);
-
-
-    /**
-     * @brief
-     * DataType de-constructor
-     *
-     */
-    ~DataType() {
-        if (mpData != nullptr) {
-            delete[] mpData;
-        }
-    }
-
-
-    /**
-     * @brief
-     * Initialize Float array with a value
-     *
-     * @param[in] aSize
-     * Size of Vector
-     * @param[in] aVal
-     * value to initialize array with
-     *
-     */
-    void
-    DataTypeInit(size_t aSize, float aVal);
-
-
-    /**
-     * @brief
-     * Print all values in vector
-     */
-    void
-    PrintVal();
-
-    /**
-     * @brief
-     * Get Float pointer array containing mpData
-     *
-     * @return
-     * float pointer array
-     *
-     */
-    float *
-    GetData();
-
-    /**
-     * @brief
-     * Get david of array
-     *
-     * @return
-     * array david
-     *
-     */
-    size_t
-    GetSize();
-
+    DataType(std::size_t size, float value);
+    void DataTypeInit(std::size_t size, float value);
+    void PrintVal(std::ostream& stream) const;
+    float* GetData();
+    const float* GetData() const;
+    std::size_t GetSize() const;
 
 private:
-    /** Float pointer array that contains Data **/
-    float *mpData;
-    /** Size of Float Pointer Array **/
-    size_t mVecSize;
+    std::vector<float> data_;
 };
 
-#endif //TEMPLATE_DATATYPE_HPP
+#endif // TEMPLATE_DATATYPE_HPP

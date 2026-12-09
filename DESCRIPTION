@@ -1,12 +1,23 @@
 Package: Template
 Type: Package
-Title: What the Package Does in One 'Title Case' Line
+Title: An Example of C++ Classes Exposed Through 'Rcpp' Modules
 Version: 1.0
-Date: 2022-12-08
-Author: Your Name
-Maintainer: Your Name <your@email.com>
-Description: One paragraph description of what the package does as one
-        or more full sentences.
-License: GPL (>= 2) + file LICENSE
-Imports: methods, Rcpp (>= 1.0.9)
+Authors@R: c(
+    person("Your", "Name", email = "your.name@example.org",
+           role = c("aut", "cre")),
+    person("King Abdullah University of Science and Technology",
+           role = "cph"))
+Description: Demonstrates how to expose a C++ class to R with 'Rcpp' modules.
+    A small numeric container illustrates construction, input validation,
+    access to stored values, and console output. The accompanying repository
+    provides a starting point for developing packages with a separately
+    testable C++ core.
+License: GPL (>= 2)
+Encoding: UTF-8
+Imports:
+    methods,
+    Rcpp (>= 1.0.9)
 LinkingTo: Rcpp
+SystemRequirements: C++17
+URL: https://github.com/stsds/Template-Rcpp
+BugReports: https://github.com/stsds/Template-Rcpp/issues

@@ -1,0 +1,64 @@
+name: R-CMD-check
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    name: ${{ matrix.config.os }} (R ${{ matrix.config.r }})
+    runs-on: ${{ matrix.config.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - {os: ubuntu-latest, r: release}
+          - {os: ubuntu-latest, r: devel}
+          - {os: ubuntu-latest, r: oldrel-1}
+          - {os: macos-latest, r: release}
+          - {os: windows-latest, r: release}
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: "yes"
+      _R_CHECK_CRAN_INCOMING_: "false"
+      _R_CHECK_FORCE_SUGGESTS_: "true"
+      MAKEFLAGS: -j2
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.config.r }}
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+      - name: Install shell portability checker
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/cran-tools"
+          curl --fail --location --retry 3 \
+            https://salsa.debian.org/debian/devscripts/-/raw/2474d703/scripts/checkbashisms.pl \
+            -o "$RUNNER_TEMP/cran-tools/checkbashisms"
+          echo "7ffec5f4f3282d7551b7f1dd103d84ea6034bb1f177efdce2cebc60bfd72c088  $RUNNER_TEMP/cran-tools/checkbashisms" | shasum -a 256 -c -
+          chmod +x "$RUNNER_TEMP/cran-tools/checkbashisms"
+          echo "$RUNNER_TEMP/cran-tools" >> "$GITHUB_PATH"
+      - name: Verify generated registration
+        shell: Rscript {0}
+        run: |
+          Rcpp::compileAttributes(".")
+          status <- system("git diff --exit-code -- src/RcppExports.cpp R/RcppExports.R")
+          if (status != 0L) stop("Regenerate and commit Rcpp exports")
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          args: 'c("--no-manual", "--as-cran")'
+          error-on: '"note"'
+          upload-results: true
+      - name: Verify checks preserved source files
+        shell: bash
+        run: git diff --exit-code

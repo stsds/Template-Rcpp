@@ -1,34 +1,12 @@
-\name{TEMPLATE-package}
-\alias{TEMPLATE-package}
-\alias{TEMPLATE}
+\name{Template-package}
+\alias{Template-package}
+\alias{Template}
 \docType{package}
-\title{
-  A short title line describing what the package does
-}
+\title{An Example of C++ Classes Exposed Through Rcpp Modules}
 \description{
-  A more detailed description of what the package does. A length
-  of about one to five lines is recommended.
+A small numeric container demonstrates an R interface to a C++ class.
+The repository also supplies an independent CMake build and C++ tests
+for developers adapting this example to their own packages.
 }
-\details{
-  This section should provide a more detailed overview of how to use the
-  package, including the most important functions.
-}
-\author{
-Your Name, email optional.
-
-Maintainer: Your Name <your@email.com>
-}
-\references{
-  This optional section can contain literature or other references for
-  background information.
-}
-\keyword{ package }
-\seealso{
-  Optional links to other man pages
-}
-\examples{
-  \dontrun{
-     ## Optional simple examples of the most important functions
-     ## These can be in \dontrun{} and \donttest{} blocks.   
-  }
-}
+\seealso{\code{\link{DataType}}}
+\keyword{package}

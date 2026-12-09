@@ -1,97 +1,111 @@
-# Template-Rcpp Package
+# Template-Rcpp
 
-### Overview
-The `Template-Rcpp package` is a template R package that provides a structured foundation for creating R packages with Rcpp modules.
-This template integrates the CMake build system and includes a convenient setup for running both C++ and R code.
-Additionally, the package incorporates the catch2 library for simplified unit testing of C++ code.
+A developer template for an R package that exposes C++ classes through Rcpp
+Modules. R installs the package with its standard compiler settings; an optional
+CMake build tests the same C++ core independently of R.
 
----
+This is a working example, **not a package ready for submission unchanged**.
+Replace the placeholder maintainer and example functionality before submitting
+your derived package. See [CRAN-SUBMISSION.md](CRAN-SUBMISSION.md).
 
-### Features:
-- Rcpp Modules: Easily expose C++ classes and functions to R using Rcpp modules.
-- CMake Build System: A modern and flexible build system for building and packaging the C++ code, including cmake files for searching and linking to R and Rcpp.
-- Integrated Run Option: Run both C++ and R code from a unified interface.
-- Catch2 Testing Framework: Streamlined unit testing of C++ code using the Catch2 testing framework.
-- Cach2 Library Integration: Included Catch2 library for efficient and concise C++ code.
+## Start a package
 
----
+1. Choose **Use this template** on GitHub, then clone your new repository.
+2. Choose a valid, available R package name and replace `Template` in
+   `DESCRIPTION`, `NAMESPACE`, the package help page (including its filename),
+   `tests/datatype.R`, and the commands below. Update the CMake project name and
+   header guard as appropriate. The GitHub repository name may contain a hyphen;
+   the R package name may not.
+3. Set your real author/maintainer name and email in `Authors@R`; update `Title`,
+   `Description`, `Version`, `URL`, and `BugReports`. Preserve applicable original
+   copyright and license notices when retaining this template's code.
+4. Run `Rcpp::compileAttributes(".")` after renaming the package or changing module
+   registrations, and commit `src/RcppExports.cpp` (and `R/RcppExports.R` if created).
+   Do not edit generated registration code by hand.
+5. Add your functionality, document its public interface, and extend both test
+   suites. Follow [CONTRIBUTING.md](CONTRIBUTING.md).
 
-# Getting Started
+## Build, install, and check the R package
 
-### Clone the Repository:
+Install R, its platform build tools (Rtools on Windows; Xcode Command Line Tools
+on macOS), a C++17 compiler, and Rcpp:
 
-```bash
-git clone https://github.com/stsds/Template-Rcpp.git
+```r
+install.packages("Rcpp")
 ```
 
-### Building and Installing:
+From the repository root:
 
-```bash
-./config.sh -t
-./clean_build.sh
-```
-
-### Run C++ Tests:
-
-```bash
-cd bin/
-ctest -v
-```
-### Building R Library:
-```bash
+```sh
 R CMD build .
+R CMD check --as-cran Template_1.0.tar.gz
+R CMD INSTALL Template_1.0.tar.gz
 ```
 
-### Installing R Library:
-```bash
-R CMD INSTALL .
+A full manual check needs a working LaTeX installation. Install Pandoc for
+Markdown checks and, on Unix-like systems, `checkbashisms` for shell portability
+checks (for example, from Debian devscripts or Homebrew). For local iteration
+without LaTeX, add `--no-manual` to `R CMD check`; perform the full check before
+submission. Installation requires no CMake, Catch2, downloads, or special shell
+configuration. `src/Makevars` uses R's compiler and linker settings on all platforms.
+
+```r
+library(Template)
+x <- methods::new(DataType, 3L, 1.5)
+x$Values()       # 1.5 1.5 1.5
+x$Size()         # 3
+x$PrintValues()  # one value per line
 ```
 
----
+The container stores single-precision values. Invalid lengths and non-finite or
+out-of-range initial values produce R errors; an empty container is supported.
+See `?DataType` for the complete interface.
 
-### Directory Structure
+## Standalone C++ development
 
-- src/: Contains C++ source files.
-- R/: Contains R code files.
-- inst/include/: Header files to be included in the package.
-- tests/cpp-tests/: Unit tests using the Catch2 framework.
-- tests/R-tests/: Unit tests and examples using the package in R.
-- cmake/: Contains all the modules needed for finding and linking to R and Rcpp.
-- CMakeLists.txt: CMake configuration file.
-- prerequisites/: Contains Catch2 library headers, needed for the unit testing.
-- man/: Contains all the documentation needed for the exposed functions and classes in R.
+With CMake 3.20 or later and a C++17 compiler:
 
----
+```sh
+cmake -S . -B build -DTEMPLATE_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Debug
+cmake --build build --config Debug --parallel 2
+ctest --test-dir build -C Debug --output-on-failure
+```
 
-### Bash Scripts Description
+On POSIX systems the convenience scripts are also available:
 
-- `config.sh` : Script needed for configuring the package as C++ library.
-- `clean_build.sh` : Script needed for automatically building the library.
-- `configure` : Script needed for configuring the package as R package. This file is automatically called when installing the package in R.
-- `cleanup` : Script needed for deleting all the unnecessary files and directories during the R package build. This file is automatically called when running `R CMD build` command
----
+```sh
+./config.sh -t
+./clean_build.sh -j 2
+ctest --test-dir bin -C Debug --output-on-failure
+```
 
+The `template` CMake target is a static library containing the R-independent
+core. Consumers can link it from another CMake project using `add_subdirectory`.
+R-specific validation, conversion, console output, and interrupt checks live in
+`src/DataTypeModule.cpp`. For standalone output pass a stream to
+`DataType::PrintVal(stream)`; the R method remains `PrintValues()`.
 
-### Why Would you use this package skeleton over native Rcpp ?
+## Layout and checks
 
-- The main difference between this skeleton and the native Rcpp skeleton, is that, this package utilizes CMake build system instead of using the native R building system, offering
-more flexibility and ease in integrating any external library.
-- A complete C++ testing environment using Catch2 library. Offering the ability to create a pipeline for efficient testing and development process.
-- Fast and easy development process for R package, since you need near to none experience in Rcpp and how to use it.
-- The ability to use the package in any C++ project as a separate module.
+- `R/`, `NAMESPACE`, `man/`: R module loading, explicit exports, and executable examples.
+- `src/`, `inst/include/`: the native adapter and C++ core.
+- `tests/datatype.R`: installed-package tests, run by `R CMD check` using base R.
+- `tests/cpp-tests/`, `prerequisites/`: standalone Catch2 regression tests.
+- `.github/workflows/`: R release checks on Linux, macOS, and Windows, plus Linux
+  R-devel/oldrel and standalone C++ tests on all three platforms.
+- `.Rbuildignore`: excludes development tooling from the source tarball without
+  deleting it. `cleanup` removes only package compilation outputs.
 
----
+CI treats R check warnings and notes as failures, with CRAN incoming checks
+disabled for the unsubmitted template. Incoming checks and the PDF manual still
+need to be checked for a real submission. No workflow publishes to CRAN.
 
-### This package utilizes the following libraries:
-Rcpp: Seamless R and C++ integration.
-CMake: Cross-platform build system.
-Catch2: C++ testing framework.
+## License and provenance
 
-### Contributing
-If you find any issues or have suggestions for improvement, please open an issue or create a pull request on the GitHub repository.
+The package retains its original `GPL (>= 2)` declaration and KAUST copyright.
+The repository's existing `LICENSE` contains the GPL v3 text; it is excluded from
+the source tarball because R supplies the standard GPL license texts. This does
+not change the declared license grant. The developer-only Catch2 dependency has
+its own Boost license in `prerequisites/libraries/catch/LICENSE_1_0.txt`.
 
-#### License
-This project is licensed under the GPL License - see the LICENSE file for more details.
-
-## For a real-life application that utilize this package structure, you can check [MPCR Package](https://github.com/stsds/MPCR).
-
+For a larger application of this approach, see [MPCR](https://github.com/stsds/MPCR).

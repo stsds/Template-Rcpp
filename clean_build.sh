@@ -1,41 +1,26 @@
 #!/bin/sh
-
-##########################################################################
-# Copyright (c) 2023, King Abdullah University of Science and Technology
-# All rights reserved.
-# Template project is an R  Template package provided by the STSDS group at KAUST
-##########################################################################
-
-verbose=
-num_proc=-j
-
+# Rebuild the optional C++ target. Default to two concurrent jobs.
+set -eu
+source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+jobs=2
+verbose=OFF
 while getopts "vj:h" opt; do
-  case $opt in
-  v)
-    verbose="VERBOSE=1"
-    echo "Using verbose mode"
-    ;;
-  j)
-    num_proc="-j $OPTARG"
-    echo "Using $OPTARG threads to build"
-    ;;
-  h)
-    echo "Usage of $(basename "$0"):"
-    echo "	to clean the bin directory then builds the code and run it "
-    echo ""
-    echo "-v		     : to print the output of make in details"
-    echo ""
-    echo "-j <thread number> : to with a specific number of threads"
-    echo ""
-    exit 1
-    ;;
-  *)
-    echo "Invalid flags entered. run using the -h flag for help"
-    exit 1
-    ;;
-  esac
+    case "$opt" in
+        v) verbose=ON ;;
+        j) jobs=$OPTARG ;;
+        h) printf 'Usage: %s [-v] [-j positive-integer]\n' "$0"; exit 0 ;;
+        *) exit 1 ;;
+    esac
 done
-
-cd bin/ || exit
-make clean
-make all $num_proc $verbose
+shift "$((OPTIND - 1))"
+[ "$#" -eq 0 ] || { printf 'Unexpected argument: %s\n' "$1" >&2; exit 1; }
+case "$jobs" in
+    ''|*[!0-9]*|0) printf 'Job count must be a positive integer.\n' >&2; exit 1 ;;
+esac
+if ! [ "$jobs" -gt 0 ] 2>/dev/null; then
+    printf 'Job count must be a positive integer.\n' >&2
+    exit 1
+fi
+set -- --build "$source_dir/bin" --config Debug --clean-first --parallel "$jobs"
+if [ "$verbose" = ON ]; then set -- "$@" --verbose; fi
+cmake "$@"

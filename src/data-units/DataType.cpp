@@ -1,38 +1,22 @@
+// Copyright (c) 2023, King Abdullah University of Science and Technology
+// All rights reserved. Distributed under GPL (>= 2).
 
 #include <data-units/DataType.hpp>
-#include <Rcpp.h>
 
+DataType::DataType(std::size_t size, float value) : data_(size, value) {}
 
-DataType::DataType(size_t aSize, float aVal) {
-    DataTypeInit(aSize, aVal);
+void DataType::DataTypeInit(std::size_t size, float value) {
+    // Allocate before replacing the current data, preserving it on failure.
+    std::vector<float> replacement(size, value);
+    data_.swap(replacement);
 }
 
-
-void DataType::DataTypeInit(size_t aSize, float aVal) {
-    this->mVecSize = aSize;
-    this->mpData = new float[aSize];
-    for (auto i = 0; i < this->mVecSize; i++) {
-        this->mpData[i] = aVal;
+void DataType::PrintVal(std::ostream& stream) const {
+    for (float value : data_) {
+        stream << value << '\n';
     }
 }
 
-
-void DataType::PrintVal() {
-    for (auto i = 0; i < this->mVecSize; i++) {
-        Rcpp::Rcout << this->mpData[i] << std::endl;
-    }
-}
-
-
-float *
-DataType::GetData() {
-    return this->mpData;
-}
-
-
-size_t
-DataType::GetSize() {
-    return this->mVecSize;
-}
-
-
+float* DataType::GetData() { return data_.data(); }
+const float* DataType::GetData() const { return data_.data(); }
+std::size_t DataType::GetSize() const { return data_.size(); }

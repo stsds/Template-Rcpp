@@ -64,3 +64,13 @@ Read-and-delete-me
 /*.Rcheck/
 inst/doc
 
+
+# Local developer state
+/build/
+/cmake-build*/
+/CMakeUserPresets.json
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+src/symbols.rds

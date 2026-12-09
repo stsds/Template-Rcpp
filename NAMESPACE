@@ -1,3 +1,4 @@
-useDynLib(TEMPLATE, .registration=TRUE)
-exportPattern("^[[:alpha:]]+")
-import(methods, Rcpp)
+useDynLib(Template, .registration = TRUE)
+export(DataType)
+importFrom(methods, new)
+importFrom(Rcpp, loadModule)
