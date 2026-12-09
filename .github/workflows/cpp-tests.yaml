@@ -1,11 +1,13 @@
 name: C++ tests
 on:
   push:
-    branches: [main, master]
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ${{ matrix.os }}
